@@ -1,0 +1,355 @@
+---
+title: 'Deployment Overview'
+description: 'Learn how to deploy your Laravel Breeze API + Next.js application to production'
+---
+
+## Introduction
+
+Deploying a fullstack Laravel Breeze API + Next.js application requires careful consideration of both backend and frontend infrastructure. This guide provides an overview of deployment strategies, hosting options, and production requirements.
+
+## Deployment Architecture
+
+Your application consists of two separate components that must be deployed independently:
+
+- **Backend (Laravel API)**: Requires PHP 8.2+ hosting with database support
+- **Frontend (Next.js)**: Requires Node.js hosting or static hosting depending on rendering strategy
+
+### Communication Flow
+
+```mermaid
+graph LR
+    A[User Browser] -->|HTTPS| B[Next.js Frontend]
+    B -->|API Requests| C[Laravel Backend]
+    C -->|Queries| D[Database]
+    C -->|Jobs| E[Queue Worker]
+```
+
+## Hosting Options
+
+### Backend Hosting
+
+<CardGroup cols={2}>
+  <Card title="Traditional VPS" icon="server">
+    Full control over server configuration. Ideal for complex requirements.
+    - DigitalOcean, Linode, Vultr
+    - AWS EC2, Google Compute Engine
+    - Requires server management skills
+  </Card>
+  
+  <Card title="Platform as a Service" icon="cloud">
+    Managed PHP hosting with automatic scaling and maintenance.
+    - Laravel Forge + DigitalOcean
+    - Heroku (with PHP buildpack)
+    - Platform.sh, Laravel Cloud
+  </Card>
+  
+  <Card title="Serverless" icon="bolt">
+    Pay-per-request pricing with automatic scaling.
+    - AWS Lambda (via Bref)
+    - Vapor (Laravel's serverless platform)
+    - Google Cloud Run
+  </Card>
+  
+  <Card title="Shared Hosting" icon="users">
+    Budget-friendly option for small applications.
+    - cPanel hosting with PHP 8.2+
+    - Limited control and resources
+    - Not recommended for production
+  </Card>
+</CardGroup>
+
+### Frontend Hosting
+
+<CardGroup cols={2}>
+  <Card title="Vercel" icon="triangle">
+    Optimized for Next.js with zero configuration.
+    - Automatic deployments from Git
+    - Global CDN and edge functions
+    - Free tier available
+  </Card>
+  
+  <Card title="Netlify" icon="wave">
+    Static and SSR hosting with simple setup.
+    - Git-based deployments
+    - Form handling and functions
+    - Free tier available
+  </Card>
+  
+  <Card title="Custom Server" icon="server">
+    Full control with Node.js hosting.
+    - VPS with PM2 or Docker
+    - Requires server management
+    - More configuration needed
+  </Card>
+  
+  <Card title="Static Hosting" icon="file">
+    If using static export only.
+    - AWS S3 + CloudFront
+    - Cloudflare Pages
+    - GitHub Pages (with limitations)
+  </Card>
+</CardGroup>
+
+## Production Requirements
+
+### Backend Requirements
+
+<AccordionGroup>
+  <Accordion title="Server Requirements">
+    - PHP 8.2 or higher
+    - Composer 2.x
+    - MySQL 8.0+ or PostgreSQL 13+
+    - Redis (optional, for caching and queues)
+    - Supervisor (for queue workers)
+    - Cron access (for scheduled tasks)
+  </Accordion>
+  
+  <Accordion title="PHP Extensions">
+    - BCMath
+    - Ctype
+    - cURL
+    - DOM
+    - Fileinfo
+    - JSON
+    - Mbstring
+    - OpenSSL
+    - PCRE
+    - PDO
+    - Tokenizer
+    - XML
+  </Accordion>
+  
+  <Accordion title="Web Server">
+    - Nginx (recommended) or Apache
+    - SSL certificate (Let's Encrypt)
+    - HTTP/2 support
+    - Gzip/Brotli compression
+  </Accordion>
+</AccordionGroup>
+
+### Frontend Requirements
+
+- Node.js 18+ (LTS recommended)
+- npm, pnpm, or yarn
+- Environment variables configured
+- HTTPS enabled (required for Sanctum cookies)
+
+## HTTPS Requirements
+
+<Warning>
+  HTTPS is **mandatory** for production. Laravel Sanctum requires secure cookies for authentication, which only work over HTTPS connections.
+</Warning>
+
+### Why HTTPS is Required
+
+1. **Laravel Sanctum Security**: Sanctum uses secure, httpOnly cookies for authentication
+2. **Cookie Transmission**: Browsers block secure cookies over HTTP
+3. **API Communication**: Cross-origin requests require secure connections
+4. **Modern Standards**: HTTPS is a baseline security requirement
+
+### SSL Certificate Options
+
+- **Let's Encrypt**: Free, automated SSL certificates
+- **Cloudflare**: Free SSL with CDN and DDoS protection
+- **Commercial Certificates**: Wildcard and extended validation options
+
+## Production Checklist
+
+Before deploying to production, ensure you've completed these tasks:
+
+### Backend Checklist
+
+<Steps>
+  <Step title="Environment Configuration">
+    - Set `APP_ENV=production`
+    - Set `APP_DEBUG=false`
+    - Generate strong `APP_KEY`
+    - Configure database credentials
+    - Set proper `APP_URL` and `FRONTEND_URL`
+  </Step>
+  
+  <Step title="Security Hardening">
+    - Review CORS configuration
+    - Configure trusted hosts
+    - Set secure session settings
+    - Enable CSRF protection
+    - Configure rate limiting
+  </Step>
+  
+  <Step title="Performance Optimization">
+    - Run `composer install --optimize-autoloader --no-dev`
+    - Cache configuration: `php artisan config:cache`
+    - Cache routes: `php artisan route:cache`
+    - Cache views: `php artisan view:cache`
+    - Enable OPcache
+  </Step>
+  
+  <Step title="Database Setup">
+    - Run migrations: `php artisan migrate --force`
+    - Seed production data if needed
+    - Configure database backups
+    - Set up read replicas if needed
+  </Step>
+  
+  <Step title="Queue and Cron">
+    - Configure queue workers with Supervisor
+    - Set up cron job for scheduler
+    - Test queue processing
+    - Monitor queue failures
+  </Step>
+  
+  <Step title="Logging and Monitoring">
+    - Configure log channels
+    - Set up error tracking (Sentry, Bugsnag)
+    - Enable application monitoring
+    - Configure log rotation
+  </Step>
+</Steps>
+
+### Frontend Checklist
+
+<Steps>
+  <Step title="Environment Configuration">
+    - Set `NEXT_PUBLIC_BACKEND_URL` to production API URL
+    - Configure any additional environment variables
+    - Remove development-only variables
+  </Step>
+  
+  <Step title="Build Configuration">
+    - Choose rendering strategy (SSR vs Static Export)
+    - Configure output settings in `next.config.js`
+    - Optimize images and assets
+    - Enable production optimizations
+  </Step>
+  
+  <Step title="Security">
+    - Review API endpoint configurations
+    - Ensure no sensitive data in client code
+    - Configure Content Security Policy
+    - Enable security headers
+  </Step>
+  
+  <Step title="Performance">
+    - Run production build: `npm run build`
+    - Test build locally: `npm start`
+    - Analyze bundle size
+    - Configure CDN if needed
+  </Step>
+</Steps>
+
+## Deployment Strategies
+
+### 1. Separate Deployments (Recommended)
+
+Deploy backend and frontend independently:
+
+- **Backend**: Deploy to PHP hosting (Forge, VPS, etc.)
+- **Frontend**: Deploy to Vercel, Netlify, or custom Node.js server
+- **Advantages**: Better separation of concerns, independent scaling, easier rollbacks
+
+### 2. Monolithic Deployment
+
+Deploy both on the same server:
+
+- Backend serves API at `/api`
+- Frontend served by Node.js or built as static files
+- **Advantages**: Simpler infrastructure, single deployment
+- **Disadvantages**: Harder to scale, more complex configuration
+
+### 3. Containerized Deployment
+
+Use Docker for both services:
+
+- Separate containers for Laravel and Next.js
+- Orchestrate with Docker Compose or Kubernetes
+- **Advantages**: Consistent environments, easy scaling, portability
+
+## Domain Configuration
+
+### Recommended Setup
+
+```
+api.yourdomain.com  → Laravel Backend
+app.yourdomain.com  → Next.js Frontend
+```
+
+### Alternative Setup
+
+```
+yourdomain.com      → Next.js Frontend
+yourdomain.com/api  → Laravel Backend (via reverse proxy)
+```
+
+## Environment Variables
+
+Ensure these critical environment variables are set:
+
+### Backend (.env)
+
+```bash
+APP_ENV=production
+APP_DEBUG=false
+APP_URL=https://api.yourdomain.com
+FRONTEND_URL=https://app.yourdomain.com
+
+DB_CONNECTION=mysql
+DB_HOST=your-db-host
+DB_DATABASE=your-db-name
+DB_USERNAME=your-db-user
+DB_PASSWORD=your-secure-password
+
+SESSION_DOMAIN=.yourdomain.com
+SANCTUM_STATEFUL_DOMAINS=app.yourdomain.com
+```
+
+### Frontend (.env.production)
+
+```bash
+NEXT_PUBLIC_BACKEND_URL=https://api.yourdomain.com
+```
+
+## Post-Deployment Testing
+
+After deployment, verify:
+
+<Tabs>
+  <Tab title="Backend">
+    - API health check endpoint responds
+    - Database connection works
+    - Authentication endpoints functional
+    - Queue workers processing jobs
+    - Scheduled tasks running
+    - SSL certificate valid
+    - CORS headers present
+  </Tab>
+  
+  <Tab title="Frontend">
+    - Application loads correctly
+    - API requests successful
+    - Authentication flow works
+    - Cookies set properly
+    - Static assets loading
+    - No console errors
+    - SSL certificate valid
+  </Tab>
+</Tabs>
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Backend Deployment" icon="server" href="/deployment/backend">
+    Deploy your Laravel API to production
+  </Card>
+  
+  <Card title="Frontend Deployment" icon="react" href="/deployment/frontend">
+    Deploy your Next.js application
+  </Card>
+  
+  <Card title="Environment Configuration" icon="gear" href="/deployment/environment">
+    Configure production environment variables
+  </Card>
+  
+  <Card title="Backend Testing" icon="vial" href="/backend/testing">
+    Learn about testing your Laravel backend
+  </Card>
+</CardGroup>

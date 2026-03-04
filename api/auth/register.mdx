@@ -1,0 +1,126 @@
+---
+title: 'Register'
+description: 'Create a new user account'
+---
+
+## Endpoint
+
+<ParamField path="method" type="string" default="POST">
+  HTTP Method
+</ParamField>
+
+<ParamField path="endpoint" type="string" default="/register">
+  API Endpoint
+</ParamField>
+
+## Authentication
+
+This endpoint does not require authentication (uses `guest` middleware).
+
+## Request Body
+
+<ParamField body="name" type="string" required>
+  The user's full name.
+  - Maximum length: 255 characters
+</ParamField>
+
+<ParamField body="email" type="string" required>
+  The user's email address.
+  - Must be a valid email format
+  - Will be converted to lowercase
+  - Maximum length: 255 characters
+  - Must be unique (not already registered)
+</ParamField>
+
+<ParamField body="password" type="string" required>
+  The user's password.
+  - Must meet Laravel's default password requirements
+  - Must be confirmed with `password_confirmation`
+</ParamField>
+
+<ParamField body="password_confirmation" type="string" required>
+  Password confirmation. Must match the `password` field.
+</ParamField>
+
+## Response
+
+<ResponseField name="status" type="number" default="204">
+  No Content - Registration successful. User is automatically logged in and session is created.
+</ResponseField>
+
+## Example Request
+
+```bash cURL
+curl -X POST https://your-api.com/register \
+  -H "Content-Type: application/json" \
+  -H "Accept: application/json" \
+  -d '{
+    "name": "John Doe",
+    "email": "john@example.com",
+    "password": "SecurePassword123!",
+    "password_confirmation": "SecurePassword123!"
+  }'
+```
+
+```javascript Next.js
+const response = await fetch('http://localhost:8000/register', {
+  method: 'POST',
+  headers: {
+    'Content-Type': 'application/json',
+    'Accept': 'application/json',
+  },
+  credentials: 'include', // Important for session cookies
+  body: JSON.stringify({
+    name: 'John Doe',
+    email: 'john@example.com',
+    password: 'SecurePassword123!',
+    password_confirmation: 'SecurePassword123!',
+  }),
+});
+
+if (response.status === 204) {
+  // Registration successful, user is logged in
+}
+```
+
+## Success Response
+
+```http
+HTTP/1.1 204 No Content
+Set-Cookie: laravel_session=...; path=/; httponly
+```
+
+## Error Responses
+
+### Validation Error (422)
+
+```json
+{
+  "message": "The email has already been taken. (and 1 more error)",
+  "errors": {
+    "email": [
+      "The email has already been taken."
+    ],
+    "password": [
+      "The password field confirmation does not match."
+    ]
+  }
+}
+```
+
+### Common Validation Errors
+
+- `name` field is required
+- `name` exceeds maximum length of 255 characters
+- `email` field is required or invalid format
+- `email` already exists in the database
+- `password` field is required
+- `password` does not meet minimum requirements
+- `password_confirmation` does not match `password`
+
+## Notes
+
+- Upon successful registration, a `Registered` event is dispatched which triggers email verification notification
+- The user is automatically authenticated after registration
+- A session cookie is set for maintaining authentication state
+- Password is hashed using Laravel's `Hash::make()` before storage

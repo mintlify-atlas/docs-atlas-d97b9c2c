@@ -1,0 +1,254 @@
+---
+title: Architecture Overview
+description: Understanding the full-stack architecture of Laravel Breeze API + Next.js
+---
+
+## Overview
+
+Laravel Breeze API + Next.js is a modern full-stack application that separates concerns between a robust Laravel backend API and a dynamic Next.js frontend. This architecture provides a clear separation between the presentation layer and business logic, enabling independent scaling and deployment strategies.
+
+## Architecture Components
+
+### Backend: Laravel API
+
+The backend is built with **Laravel 12** and serves as a RESTful API. It handles:
+
+- **Authentication & Authorization** via Laravel Sanctum
+- **Business Logic** through controllers and services
+- **Data Persistence** using Eloquent ORM
+- **Request Validation** via Form Requests
+- **Background Jobs** through Laravel Queue
+
+### Frontend: Next.js Application
+
+The frontend is built with **Next.js 16**, **React 18**, and **TypeScript**. It provides:
+
+- **Server-Side Rendering (SSR)** for optimal performance
+- **Client-Side Routing** via Next.js App Router
+- **State Management** using SWR for data fetching
+- **Type Safety** through TypeScript
+- **Modern UI** with Tailwind CSS
+
+## Communication Flow
+
+### Request/Response Cycle
+
+The frontend and backend communicate via HTTP requests using Axios:
+
+<Steps>
+  <Step title="Frontend Initiates Request">
+    The Next.js application sends an HTTP request using the configured Axios instance.
+    
+    ```typescript Frontend/src/lib/axios.ts
+    import Axios, { AxiosInstance } from 'axios'
+
+    const axios: AxiosInstance = Axios.create({
+      baseURL: process.env.NEXT_PUBLIC_BACKEND_URL,
+      headers: {
+        'X-Requested-With': 'XMLHttpRequest',
+      },
+      withCredentials: true,
+      withXSRFToken: true,
+    })
+
+    export default axios
+    ```
+  </Step>
+  
+  <Step title="CORS Middleware Validation">
+    Laravel's CORS middleware validates the request origin and allows cross-origin requests from the frontend.
+  </Step>
+  
+  <Step title="Route Resolution">
+    Laravel routes the request to the appropriate controller based on the endpoint.
+    
+    ```php Backend/routes/api.php
+    Route::middleware(['auth:sanctum'])->get('/user', function (Request $request) {
+        return $request->user();
+    });
+    ```
+  </Step>
+  
+  <Step title="Controller Processing">
+    The controller processes the request, interacts with models, and prepares the response.
+  </Step>
+  
+  <Step title="JSON Response">
+    Laravel returns a JSON response to the frontend.
+  </Step>
+  
+  <Step title="Frontend State Update">
+    The frontend receives the response and updates the UI state accordingly.
+  </Step>
+</Steps>
+
+## CORS Configuration
+
+Cross-Origin Resource Sharing (CORS) is configured to allow the Next.js frontend to communicate with the Laravel backend:
+
+```php Backend/config/cors.php
+return [
+    'paths' => ['*'],
+    
+    'allowed_methods' => ['*'],
+    
+    'allowed_origins' => [env('FRONTEND_URL', 'http://localhost:3000')],
+    
+    'allowed_origins_patterns' => [],
+    
+    'allowed_headers' => ['*'],
+    
+    'exposed_headers' => [],
+    
+    'max_age' => 0,
+    
+    'supports_credentials' => true,
+];
+```
+
+<Note>
+  The `supports_credentials: true` setting is crucial for cookie-based authentication with Laravel Sanctum.
+</Note>
+
+## Environment Configuration
+
+### Backend Environment Variables
+
+Key environment variables for the Laravel backend:
+
+```bash
+APP_URL=http://localhost:8000
+FRONTEND_URL=http://localhost:3000
+
+SANCTUM_STATEFUL_DOMAINS=localhost,localhost:3000,127.0.0.1,127.0.0.1:3000
+SESSION_DOMAIN=localhost
+```
+
+### Frontend Environment Variables
+
+Key environment variables for the Next.js frontend:
+
+```bash
+NEXT_PUBLIC_BACKEND_URL=http://localhost:8000
+```
+
+## Data Flow Diagram
+
+```mermaid
+sequenceDiagram
+    participant User
+    participant NextJS as Next.js Frontend
+    participant Axios as Axios Client
+    participant CORS as CORS Middleware
+    participant Laravel as Laravel Backend
+    participant DB as Database
+
+    User->>NextJS: Interacts with UI
+    NextJS->>Axios: Makes API Request
+    Axios->>CORS: HTTP Request (with credentials)
+    CORS->>Laravel: Validates & Forwards
+    Laravel->>DB: Query Data
+    DB->>Laravel: Returns Data
+    Laravel->>Axios: JSON Response
+    Axios->>NextJS: Updates State
+    NextJS->>User: Updates UI
+```
+
+## API Structure
+
+The API follows RESTful conventions:
+
+<CardGroup cols={2}>
+  <Card title="Authentication Routes" icon="key">
+    `/register`, `/login`, `/logout`
+    
+    Handles user authentication flows
+  </Card>
+  
+  <Card title="Protected API Routes" icon="shield">
+    `/api/*`
+    
+    Requires authentication via Sanctum
+  </Card>
+  
+  <Card title="Public Routes" icon="globe">
+    `/sanctum/csrf-cookie`
+    
+    CSRF token endpoint for SPA authentication
+  </Card>
+  
+  <Card title="Email Verification" icon="envelope">
+    `/verify-email/*`, `/email/verification-notification`
+    
+    Email verification flows
+  </Card>
+</CardGroup>
+
+## Security Considerations
+
+<AccordionGroup>
+  <Accordion title="CSRF Protection">
+    Laravel's CSRF protection is enabled for all state-changing requests. The frontend must request a CSRF token before submitting forms.
+  </Accordion>
+  
+  <Accordion title="Cookie-Based Authentication">
+    Sanctum uses encrypted HTTP-only cookies for authentication, providing protection against XSS attacks.
+  </Accordion>
+  
+  <Accordion title="Rate Limiting">
+    API endpoints are protected with rate limiting to prevent abuse.
+  </Accordion>
+  
+  <Accordion title="HTTPS in Production">
+    Always use HTTPS in production to protect credentials and sensitive data in transit.
+  </Accordion>
+</AccordionGroup>
+
+## Deployment Considerations
+
+### Monorepo Structure
+
+The project uses a monorepo structure with separate `Backend/` and `Frontend/` directories:
+
+- **Backend**: Deploy to any PHP hosting (Laravel Forge, AWS, DigitalOcean)
+- **Frontend**: Deploy to Vercel, Netlify, or any Node.js hosting
+
+### Environment Separation
+
+Ensure environment variables are properly configured for each environment:
+
+<CodeGroup>
+```bash Development
+# Backend
+APP_URL=http://localhost:8000
+FRONTEND_URL=http://localhost:3000
+
+# Frontend
+NEXT_PUBLIC_BACKEND_URL=http://localhost:8000
+```
+
+```bash Production
+# Backend
+APP_URL=https://api.yourdomain.com
+FRONTEND_URL=https://yourdomain.com
+
+# Frontend
+NEXT_PUBLIC_BACKEND_URL=https://api.yourdomain.com
+```
+</CodeGroup>
+
+<Note>
+  The frontend and backend can be deployed to different domains, but ensure CORS is properly configured.
+</Note>
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Authentication Flow" icon="user-lock" href="/concepts/authentication">
+    Learn how Laravel Sanctum handles authentication
+  </Card>
+  
+  <Card title="Project Structure" icon="folder-tree" href="/concepts/project-structure">
+    Explore the directory structure and organization
+  </Card>
+</CardGroup>

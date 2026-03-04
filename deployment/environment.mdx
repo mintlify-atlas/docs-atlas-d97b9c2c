@@ -1,0 +1,753 @@
+---
+title: 'Environment Configuration'
+description: 'Configure production environment variables for Laravel and Next.js with security best practices'
+---
+
+## Introduction
+
+Proper environment configuration is critical for security and functionality in production. This guide covers environment variables for both backend and frontend, security considerations, and common configuration patterns.
+
+## Backend Environment Variables
+
+### Core Configuration
+
+Create a production `.env` file in your Laravel backend:
+
+```bash .env
+# Application
+APP_NAME="Your Application Name"
+APP_ENV=production
+APP_KEY=base64:your-generated-key-here
+APP_DEBUG=false
+APP_URL=https://api.yourdomain.com
+
+# Frontend Configuration
+FRONTEND_URL=https://app.yourdomain.com
+
+# Timezone and Locale
+APP_TIMEZONE=UTC
+APP_LOCALE=en
+APP_FALLBACK_LOCALE=en
+```
+
+<Warning>
+  Never set `APP_DEBUG=true` in production. This exposes sensitive information about your application.
+</Warning>
+
+### Database Configuration
+
+```bash .env
+# Database
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=your_production_database
+DB_USERNAME=your_production_user
+DB_PASSWORD=your_secure_password
+```
+
+<Tabs>
+  <Tab title="MySQL/MariaDB">
+    ```bash
+    DB_CONNECTION=mysql
+    DB_HOST=127.0.0.1
+    DB_PORT=3306
+    DB_DATABASE=production_db
+    DB_USERNAME=db_user
+    DB_PASSWORD=strong_password_here
+    ```
+  </Tab>
+  
+  <Tab title="PostgreSQL">
+    ```bash
+    DB_CONNECTION=pgsql
+    DB_HOST=127.0.0.1
+    DB_PORT=5432
+    DB_DATABASE=production_db
+    DB_USERNAME=db_user
+    DB_PASSWORD=strong_password_here
+    DB_SSLMODE=prefer
+    ```
+  </Tab>
+  
+  <Tab title="SQLite">
+    ```bash
+    DB_CONNECTION=sqlite
+    DB_DATABASE=/absolute/path/to/database.sqlite
+    ```
+    
+    <Note>Not recommended for production use.</Note>
+  </Tab>
+</Tabs>
+
+### Session Configuration
+
+```bash .env
+# Session
+SESSION_DRIVER=database
+SESSION_LIFETIME=120
+SESSION_ENCRYPT=false
+SESSION_PATH=/
+SESSION_DOMAIN=.yourdomain.com
+```
+
+<Info>
+  Set `SESSION_DOMAIN` to your root domain with a leading dot (`.yourdomain.com`) to share sessions across subdomains.
+</Info>
+
+### Cache Configuration
+
+```bash .env
+# Cache
+CACHE_STORE=redis
+CACHE_PREFIX=myapp
+
+# Redis
+REDIS_CLIENT=phpredis
+REDIS_HOST=127.0.0.1
+REDIS_PASSWORD=null
+REDIS_PORT=6379
+REDIS_DB=0
+```
+
+<Tabs>
+  <Tab title="Redis (Recommended)">
+    ```bash
+    CACHE_STORE=redis
+    REDIS_CLIENT=phpredis
+    REDIS_HOST=127.0.0.1
+    REDIS_PASSWORD=your_redis_password
+    REDIS_PORT=6379
+    ```
+  </Tab>
+  
+  <Tab title="Database">
+    ```bash
+    CACHE_STORE=database
+    ```
+    
+    Requires cache table:
+    ```bash
+    php artisan cache:table
+    php artisan migrate
+    ```
+  </Tab>
+  
+  <Tab title="File">
+    ```bash
+    CACHE_STORE=file
+    ```
+    
+    Not recommended for multi-server deployments.
+  </Tab>
+</Tabs>
+
+### Queue Configuration
+
+```bash .env
+# Queue
+QUEUE_CONNECTION=redis
+
+# If using database queue
+# QUEUE_CONNECTION=database
+```
+
+### Mail Configuration
+
+```bash .env
+# Mail
+MAIL_MAILER=smtp
+MAIL_HOST=smtp.mailtrap.io
+MAIL_PORT=2525
+MAIL_USERNAME=your_username
+MAIL_PASSWORD=your_password
+MAIL_ENCRYPTION=tls
+MAIL_FROM_ADDRESS="noreply@yourdomain.com"
+MAIL_FROM_NAME="${APP_NAME}"
+```
+
+<Tabs>
+  <Tab title="SMTP">
+    ```bash
+    MAIL_MAILER=smtp
+    MAIL_HOST=smtp.gmail.com
+    MAIL_PORT=587
+    MAIL_USERNAME=your@email.com
+    MAIL_PASSWORD=your_app_password
+    MAIL_ENCRYPTION=tls
+    ```
+  </Tab>
+  
+  <Tab title="Mailgun">
+    ```bash
+    MAIL_MAILER=mailgun
+    MAILGUN_DOMAIN=mg.yourdomain.com
+    MAILGUN_SECRET=your_mailgun_secret
+    MAILGUN_ENDPOINT=api.mailgun.net
+    ```
+  </Tab>
+  
+  <Tab title="AWS SES">
+    ```bash
+    MAIL_MAILER=ses
+    AWS_ACCESS_KEY_ID=your_access_key
+    AWS_SECRET_ACCESS_KEY=your_secret_key
+    AWS_DEFAULT_REGION=us-east-1
+    ```
+  </Tab>
+</Tabs>
+
+### Logging Configuration
+
+```bash .env
+# Logging
+LOG_CHANNEL=stack
+LOG_STACK=daily
+LOG_DEPRECATIONS_CHANNEL=null
+LOG_LEVEL=error
+```
+
+<Info>
+  Set `LOG_LEVEL=error` in production to reduce log noise. Use `debug` only for troubleshooting.
+</Info>
+
+## Frontend Environment Variables
+
+### Next.js Configuration
+
+Create `.env.production` in your Next.js frontend:
+
+```bash .env.production
+# Backend API URL (Public - embedded in client bundle)
+NEXT_PUBLIC_BACKEND_URL=https://api.yourdomain.com
+
+# Application Name (Public)
+NEXT_PUBLIC_APP_NAME="Your App Name"
+
+# Server-only variables (NOT exposed to browser)
+API_SECRET_KEY=your_server_secret
+```
+
+<Warning>
+  Only variables prefixed with `NEXT_PUBLIC_` are accessible in the browser. Never prefix secrets or API keys with `NEXT_PUBLIC_`.
+</Warning>
+
+### Environment Variable Validation
+
+Create a validation file to ensure required variables are set:
+
+```typescript lib/env.ts
+function getEnvVar(key: string, defaultValue?: string): string {
+  const value = process.env[key] ?? defaultValue
+  
+  if (!value) {
+    throw new Error(`Missing required environment variable: ${key}`)
+  }
+  
+  return value
+}
+
+function getPublicEnvVar(key: string, defaultValue?: string): string {
+  if (!key.startsWith('NEXT_PUBLIC_')) {
+    throw new Error(`Public environment variable must start with NEXT_PUBLIC_: ${key}`)
+  }
+  return getEnvVar(key, defaultValue)
+}
+
+export const env = {
+  // Public variables
+  backendUrl: getPublicEnvVar('NEXT_PUBLIC_BACKEND_URL'),
+  appName: getPublicEnvVar('NEXT_PUBLIC_APP_NAME', 'My App'),
+  
+  // Server-only variables
+  apiSecret: getEnvVar('API_SECRET_KEY'),
+} as const
+
+// Validate at build time
+if (typeof window === 'undefined') {
+  console.log('✓ Environment variables validated')
+}
+```
+
+Usage:
+
+```typescript
+import { env } from '@/lib/env'
+
+const response = await fetch(`${env.backendUrl}/api/user`)
+```
+
+## CORS Configuration
+
+### Backend CORS Setup
+
+The CORS configuration is in `config/cors.php`:
+
+```php config/cors.php
+return [
+    'paths' => ['api/*', 'sanctum/csrf-cookie'],
+
+    'allowed_methods' => ['*'],
+
+    'allowed_origins' => [
+        env('FRONTEND_URL', 'http://localhost:3000'),
+    ],
+
+    'allowed_origins_patterns' => [],
+
+    'allowed_headers' => ['*'],
+
+    'exposed_headers' => [],
+
+    'max_age' => 0,
+
+    'supports_credentials' => true,
+];
+```
+
+<Warning>
+  Set `supports_credentials` to `true` for Sanctum authentication. Ensure `allowed_origins` matches your frontend URL exactly.
+</Warning>
+
+### Multiple Frontend URLs
+
+If you have multiple frontend domains (staging, production):
+
+```php config/cors.php
+'allowed_origins' => [
+    env('FRONTEND_URL'),
+    env('FRONTEND_URL_STAGING'),
+    'https://app.yourdomain.com',
+    'https://staging.yourdomain.com',
+],
+```
+
+```bash .env
+FRONTEND_URL=https://app.yourdomain.com
+FRONTEND_URL_STAGING=https://staging.yourdomain.com
+```
+
+## Sanctum Configuration
+
+### Backend Sanctum Setup
+
+```bash .env
+# Sanctum
+SANCTUM_STATEFUL_DOMAINS=app.yourdomain.com,localhost:3000
+SESSION_DOMAIN=.yourdomain.com
+```
+
+In `config/sanctum.php`:
+
+```php config/sanctum.php
+'stateful' => explode(',', env('SANCTUM_STATEFUL_DOMAINS', 'localhost,localhost:3000')),
+
+'guard' => ['web'],
+
+'expiration' => null,
+
+'middleware' => [
+    'verify_csrf_token' => App\Http\Middleware\VerifyCsrfToken::class,
+    'encrypt_cookies' => App\Http\Middleware\EncryptCookies::class,
+],
+```
+
+### Frontend Axios Configuration
+
+Configure Axios to send cookies:
+
+```typescript lib/axios.ts
+import Axios from 'axios'
+
+const axios = Axios.create({
+  baseURL: process.env.NEXT_PUBLIC_BACKEND_URL,
+  headers: {
+    'X-Requested-With': 'XMLHttpRequest',
+  },
+  withCredentials: true, // Required for Sanctum
+})
+
+export default axios
+```
+
+## API URL Configuration
+
+### Development vs Production
+
+<Tabs>
+  <Tab title="Development">
+    **Backend (.env)**
+    ```bash
+    APP_URL=http://localhost:8000
+    FRONTEND_URL=http://localhost:3000
+    SESSION_DOMAIN=localhost
+    SANCTUM_STATEFUL_DOMAINS=localhost:3000
+    ```
+
+    **Frontend (.env.local)**
+    ```bash
+    NEXT_PUBLIC_BACKEND_URL=http://localhost:8000
+    ```
+  </Tab>
+  
+  <Tab title="Production">
+    **Backend (.env)**
+    ```bash
+    APP_URL=https://api.yourdomain.com
+    FRONTEND_URL=https://app.yourdomain.com
+    SESSION_DOMAIN=.yourdomain.com
+    SANCTUM_STATEFUL_DOMAINS=app.yourdomain.com
+    ```
+
+    **Frontend (.env.production)**
+    ```bash
+    NEXT_PUBLIC_BACKEND_URL=https://api.yourdomain.com
+    ```
+  </Tab>
+  
+  <Tab title="Staging">
+    **Backend (.env)**
+    ```bash
+    APP_URL=https://api-staging.yourdomain.com
+    FRONTEND_URL=https://staging.yourdomain.com
+    SESSION_DOMAIN=.yourdomain.com
+    SANCTUM_STATEFUL_DOMAINS=staging.yourdomain.com
+    ```
+
+    **Frontend (.env.staging)**
+    ```bash
+    NEXT_PUBLIC_BACKEND_URL=https://api-staging.yourdomain.com
+    ```
+  </Tab>
+</Tabs>
+
+## Security Best Practices
+
+<AccordionGroup>
+  <Accordion title="Generate Strong APP_KEY">
+    ```bash
+    # Generate new application key
+    php artisan key:generate
+    
+    # Or manually
+    php -r "echo 'base64:'.base64_encode(random_bytes(32)).PHP_EOL;"
+    ```
+    
+    <Warning>Never share or commit your `APP_KEY`. If exposed, regenerate immediately.</Warning>
+  </Accordion>
+
+  <Accordion title="Secure Database Credentials">
+    - Use strong passwords (16+ characters, mixed case, numbers, symbols)
+    - Create database users with minimal privileges
+    - Use different credentials for each environment
+    - Store credentials in secure vault (e.g., AWS Secrets Manager)
+    
+    ```bash
+    # Good password example
+    DB_PASSWORD=Xy9$mK2#nP5@qR8&vT4
+    
+    # Bad password examples
+    DB_PASSWORD=password123
+    DB_PASSWORD=admin
+    ```
+  </Accordion>
+
+  <Accordion title="Restrict CORS Origins">
+    ```php config/cors.php
+    // ❌ DON'T: Allow all origins
+    'allowed_origins' => ['*'],
+    
+    // ✅ DO: Specify exact origins
+    'allowed_origins' => [
+        'https://app.yourdomain.com',
+        'https://staging.yourdomain.com',
+    ],
+    ```
+  </Accordion>
+
+  <Accordion title="Environment File Permissions">
+    ```bash
+    # Secure .env file
+    chmod 600 .env
+    chown www-data:www-data .env
+    
+    # Verify permissions
+    ls -la .env
+    # Output: -rw------- 1 www-data www-data
+    ```
+  </Accordion>
+
+  <Accordion title="Use Environment-Specific Files">
+    Don't use the same `.env` file across environments:
+    
+    ```
+    .env.development
+    .env.staging
+    .env.production
+    ```
+    
+    Add all to `.gitignore`:
+    ```gitignore
+    .env
+    .env.*
+    !.env.example
+    ```
+  </Accordion>
+</AccordionGroup>
+
+## Common Configuration Patterns
+
+### Full Production Backend `.env`
+
+```bash .env
+# Application
+APP_NAME="Your App Name"
+APP_ENV=production
+APP_KEY=base64:your-generated-key-here
+APP_DEBUG=false
+APP_URL=https://api.yourdomain.com
+FRONTEND_URL=https://app.yourdomain.com
+
+APP_TIMEZONE=UTC
+APP_LOCALE=en
+
+# Database
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=production_db
+DB_USERNAME=db_user
+DB_PASSWORD=secure_password_here
+
+# Session & Cookies
+SESSION_DRIVER=database
+SESSION_LIFETIME=120
+SESSION_DOMAIN=.yourdomain.com
+
+# Sanctum
+SANCTUM_STATEFUL_DOMAINS=app.yourdomain.com
+
+# Cache & Queue
+CACHE_STORE=redis
+QUEUE_CONNECTION=redis
+
+# Redis
+REDIS_CLIENT=phpredis
+REDIS_HOST=127.0.0.1
+REDIS_PASSWORD=redis_password_here
+REDIS_PORT=6379
+
+# Mail
+MAIL_MAILER=smtp
+MAIL_HOST=smtp.mailtrap.io
+MAIL_PORT=2525
+MAIL_USERNAME=your_username
+MAIL_PASSWORD=your_password
+MAIL_ENCRYPTION=tls
+MAIL_FROM_ADDRESS="noreply@yourdomain.com"
+MAIL_FROM_NAME="${APP_NAME}"
+
+# Logging
+LOG_CHANNEL=stack
+LOG_STACK=daily
+LOG_LEVEL=error
+
+# Broadcasting
+BROADCAST_CONNECTION=log
+
+# Filesystem
+FILESYSTEM_DISK=local
+```
+
+### Full Production Frontend `.env.production`
+
+```bash .env.production
+# Backend API
+NEXT_PUBLIC_BACKEND_URL=https://api.yourdomain.com
+
+# Application
+NEXT_PUBLIC_APP_NAME="Your App Name"
+NEXT_PUBLIC_APP_VERSION="1.0.0"
+
+# Analytics (optional)
+NEXT_PUBLIC_GA_ID=G-XXXXXXXXXX
+
+# Feature Flags (optional)
+NEXT_PUBLIC_ENABLE_ANALYTICS=true
+```
+
+## Environment Variable Management Tools
+
+<CardGroup cols={2}>
+  <Card title="Doppler" icon="key">
+    Centralized environment variable management
+    - Sync across environments
+    - Team collaboration
+    - Audit logs
+    - Secret rotation
+  </Card>
+  
+  <Card title="AWS Secrets Manager" icon="aws">
+    AWS-native secret management
+    - Automatic rotation
+    - Fine-grained access control
+    - Encryption at rest
+    - Integration with AWS services
+  </Card>
+  
+  <Card title="HashiCorp Vault" icon="lock">
+    Enterprise secret management
+    - Dynamic secrets
+    - Encryption as a service
+    - Secret leasing
+    - Audit logging
+  </Card>
+  
+  <Card title="Dotenv Vault" icon="shield">
+    Encrypted .env files in version control
+    - Encrypted commits
+    - Team synchronization
+    - Multiple environments
+    - Simple integration
+  </Card>
+</CardGroup>
+
+## Troubleshooting
+
+<AccordionGroup>
+  <Accordion title="CORS Errors">
+    **Symptoms:**
+    - "No 'Access-Control-Allow-Origin' header"
+    - Authentication fails
+    - Cookies not set
+
+    **Solutions:**
+    1. Verify `FRONTEND_URL` in backend `.env`
+    2. Check `allowed_origins` in `config/cors.php`
+    3. Ensure `supports_credentials` is `true`
+    4. Clear Laravel config cache: `php artisan config:clear`
+    5. Verify both apps use HTTPS in production
+  </Accordion>
+
+  <Accordion title="Authentication Issues">
+    **Symptoms:**
+    - Login succeeds but user not authenticated
+    - Cookies not being set
+    - CSRF token mismatch
+
+    **Solutions:**
+    1. Check `SESSION_DOMAIN` is set correctly (`.yourdomain.com`)
+    2. Verify `SANCTUM_STATEFUL_DOMAINS` includes frontend domain
+    3. Ensure axios has `withCredentials: true`
+    4. Verify HTTPS is enabled
+    5. Check browser DevTools → Application → Cookies
+  </Accordion>
+
+  <Accordion title="Environment Variables Not Loading">
+    **Backend (Laravel):**
+    ```bash
+    # Clear all caches
+    php artisan config:clear
+    php artisan cache:clear
+    php artisan route:clear
+    php artisan view:clear
+    
+    # Verify .env is readable
+    ls -la .env
+    
+    # Test variable
+    php artisan tinker
+    >>> env('APP_URL')
+    ```
+
+    **Frontend (Next.js):**
+    ```bash
+    # Rebuild application
+    rm -rf .next
+    npm run build
+    
+    # Verify variables
+    echo $NEXT_PUBLIC_BACKEND_URL
+    ```
+  </Accordion>
+
+  <Accordion title="Database Connection Failed">
+    **Check Connection:**
+    ```bash
+    # Test database connection
+    php artisan tinker
+    >>> DB::connection()->getPdo();
+    
+    # Check credentials
+    mysql -h 127.0.0.1 -u db_user -p
+    ```
+
+    **Common Issues:**
+    - Wrong database host or port
+    - Incorrect credentials
+    - Database server not running
+    - Firewall blocking connection
+    - Missing database
+  </Accordion>
+</AccordionGroup>
+
+## Checklist
+
+Before deploying to production:
+
+<Steps>
+  <Step title="Backend Environment">
+    - [ ] Set `APP_ENV=production`
+    - [ ] Set `APP_DEBUG=false`
+    - [ ] Generate unique `APP_KEY`
+    - [ ] Configure production database
+    - [ ] Set correct `APP_URL` and `FRONTEND_URL`
+    - [ ] Configure `SESSION_DOMAIN` and `SANCTUM_STATEFUL_DOMAINS`
+    - [ ] Set up mail configuration
+    - [ ] Configure cache and queue drivers
+    - [ ] Set `LOG_LEVEL=error`
+  </Step>
+  
+  <Step title="Frontend Environment">
+    - [ ] Set `NEXT_PUBLIC_BACKEND_URL` to production API
+    - [ ] Remove development-only variables
+    - [ ] Validate all required variables are set
+    - [ ] Test build locally: `npm run build && npm start`
+  </Step>
+  
+  <Step title="Security">
+    - [ ] Verify `.env` is not in version control
+    - [ ] Set proper file permissions (600 for .env)
+    - [ ] Use strong passwords for all services
+    - [ ] Restrict CORS to specific origins
+    - [ ] Enable HTTPS on both apps
+  </Step>
+  
+  <Step title="Testing">
+    - [ ] Test authentication flow
+    - [ ] Verify API connectivity
+    - [ ] Check CORS headers
+    - [ ] Test email sending
+    - [ ] Verify queue processing
+  </Step>
+</Steps>
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Backend Deployment" icon="server" href="/deployment/backend">
+    Deploy your Laravel backend with these configurations
+  </Card>
+  
+  <Card title="Frontend Deployment" icon="react" href="/deployment/frontend">
+    Deploy your Next.js frontend
+  </Card>
+  
+  <Card title="Authentication" icon="lock" href="/concepts/authentication">
+    Learn about Laravel Sanctum authentication
+  </Card>
+  
+  <Card title="Architecture" icon="diagram-project" href="/concepts/architecture">
+    Understand the full-stack architecture
+  </Card>
+</CardGroup>

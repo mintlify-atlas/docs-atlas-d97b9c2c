@@ -1,0 +1,578 @@
+---
+title: Installation
+description: Comprehensive installation guide for Laravel Breeze API + Next.js
+---
+
+# Installation
+
+This guide provides detailed instructions for setting up Laravel Breeze API + Next.js in your development environment.
+
+## Prerequisites
+
+Before you begin, ensure your system meets these requirements:
+
+### Required Software
+
+- **PHP 8.2 or higher** - Verify with `php --version`
+- **Composer** - PHP dependency manager ([Download](https://getcomposer.org/))
+- **Node.js 18+** - JavaScript runtime ([Download](https://nodejs.org/))
+- **npm or pnpm** - Package manager (pnpm recommended)
+- **Git** - Version control
+
+### Database Options
+
+- **SQLite** - Default for development (no installation required)
+- **MySQL 5.7+** or **MariaDB 10.3+** (Optional)
+- **PostgreSQL 10+** (Optional)
+
+### Verify Installation
+
+Check that all required tools are installed:
+
+```bash
+php --version
+composer --version
+node --version
+npm --version
+git --version
+```
+
+## Backend Setup (Laravel)
+
+### 1. Clone the Repository
+
+First, clone the repository and navigate to the project directory:
+
+```bash
+git clone <your-repository>
+cd LaravelBreezeApi_Nextjs
+```
+
+### 2. Install Backend Dependencies
+
+Navigate to the Backend directory and install PHP dependencies:
+
+```bash
+cd Backend
+composer install
+```
+
+This will install:
+- Laravel Framework 12.x
+- Laravel Sanctum 4.x
+- Laravel Breeze 2.x
+- Pest PHP testing framework
+- Other required packages
+
+### 3. Environment Configuration
+
+Copy the example environment file and generate an application key:
+
+```bash
+cp .env.example .env
+php artisan key:generate
+```
+
+### 4. Configure Environment Variables
+
+Open the `.env` file and configure the following settings:
+
+#### Basic Application Settings
+
+```bash
+APP_NAME="Laravel Breeze API"
+APP_ENV=local
+APP_DEBUG=true
+APP_URL=http://localhost:8000
+```
+
+#### Frontend URL Configuration
+
+<Note>
+This is crucial for CORS to work properly:
+</Note>
+
+```bash
+FRONTEND_URL=http://localhost:3000
+SANCTUM_STATEFUL_DOMAINS=localhost:3000
+```
+
+#### Database Configuration
+
+<Tabs>
+  <Tab title="SQLite (Recommended for Development)">
+    ```bash
+    DB_CONNECTION=sqlite
+    # DB_DATABASE=/absolute/path/to/database.sqlite
+    ```
+
+    Create the SQLite database file:
+    ```bash
+    touch database/database.sqlite
+    ```
+  </Tab>
+  
+  <Tab title="MySQL">
+    ```bash
+    DB_CONNECTION=mysql
+    DB_HOST=127.0.0.1
+    DB_PORT=3306
+    DB_DATABASE=backend
+    DB_USERNAME=root
+    DB_PASSWORD=
+    ```
+
+    Create the database:
+    ```bash
+    mysql -u root -p
+    CREATE DATABASE backend;
+    exit;
+    ```
+  </Tab>
+  
+  <Tab title="PostgreSQL">
+    ```bash
+    DB_CONNECTION=pgsql
+    DB_HOST=127.0.0.1
+    DB_PORT=5432
+    DB_DATABASE=backend
+    DB_USERNAME=postgres
+    DB_PASSWORD=
+    ```
+
+    Create the database:
+    ```bash
+    psql -U postgres
+    CREATE DATABASE backend;
+    \q
+    ```
+  </Tab>
+</Tabs>
+
+#### Session and Cache Configuration
+
+```bash
+SESSION_DRIVER=database
+SESSION_LIFETIME=120
+
+CACHE_STORE=database
+QUEUE_CONNECTION=database
+```
+
+#### Mail Configuration (for Password Reset)
+
+<Tabs>
+  <Tab title="Log (Development)">
+    ```bash
+    MAIL_MAILER=log
+    MAIL_FROM_ADDRESS="hello@example.com"
+    MAIL_FROM_NAME="${APP_NAME}"
+    ```
+    
+    Emails will be logged to `storage/logs/laravel.log`
+  </Tab>
+  
+  <Tab title="SMTP (Production)">
+    ```bash
+    MAIL_MAILER=smtp
+    MAIL_HOST=smtp.mailtrap.io
+    MAIL_PORT=2525
+    MAIL_USERNAME=your-username
+    MAIL_PASSWORD=your-password
+    MAIL_FROM_ADDRESS="noreply@yourdomain.com"
+    MAIL_FROM_NAME="${APP_NAME}"
+    ```
+  </Tab>
+</Tabs>
+
+### 5. Run Database Migrations
+
+Create the database tables:
+
+```bash
+php artisan migrate
+```
+
+This creates tables for:
+- Users
+- Password resets
+- Sessions
+- Cache
+- Jobs queue
+- Personal access tokens (Sanctum)
+
+### 6. (Optional) Seed the Database
+
+Populate the database with sample data:
+
+```bash
+php artisan db:seed
+```
+
+### 7. Configure CORS
+
+The CORS configuration is located at `config/cors.php`. By default, it's configured to accept requests from your frontend:
+
+```php
+'paths' => ['*'],
+'allowed_methods' => ['*'],
+'allowed_origins' => [env('FRONTEND_URL', 'http://localhost:3000')],
+'allowed_headers' => ['*'],
+'supports_credentials' => true,
+```
+
+<Warning>
+Make sure `supports_credentials` is set to `true` for Sanctum authentication to work properly.
+</Warning>
+
+### 8. Verify Backend Installation
+
+Start the Laravel development server:
+
+```bash
+php artisan serve
+```
+
+Visit [http://localhost:8000](http://localhost:8000) to verify the backend is running.
+
+Test the API endpoint:
+```bash
+curl http://localhost:8000/api/user
+```
+
+You should receive a 401 Unauthorized response (expected, as you're not authenticated).
+
+## Frontend Setup (Next.js)
+
+### 1. Navigate to Frontend Directory
+
+Open a new terminal and navigate to the Frontend directory:
+
+```bash
+cd Frontend
+```
+
+### 2. Install Frontend Dependencies
+
+<Tabs>
+  <Tab title="pnpm (Recommended)">
+    ```bash
+    pnpm install
+    ```
+  </Tab>
+  
+  <Tab title="npm">
+    ```bash
+    npm install
+    ```
+  </Tab>
+  
+  <Tab title="yarn">
+    ```bash
+    yarn install
+    ```
+  </Tab>
+</Tabs>
+
+This installs:
+- Next.js 16.x
+- React 19.x
+- TypeScript 5.x
+- Tailwind CSS 4.x
+- Headless UI
+- Formik & Yup
+- Axios & SWR
+- Other dependencies
+
+### 3. Configure Environment Variables
+
+Create a `.env.local` file in the Frontend directory:
+
+```bash
+cp .env.example .env.local
+```
+
+Edit `.env.local` and set the backend URL:
+
+```bash
+NEXT_PUBLIC_BACKEND_URL=http://localhost:8000
+```
+
+<Note>
+The `NEXT_PUBLIC_` prefix makes this variable accessible in the browser.
+</Note>
+
+### 4. Verify Frontend Configuration
+
+The frontend is configured to work with the backend through the `NEXT_PUBLIC_BACKEND_URL` environment variable. All API calls will be made to this URL.
+
+Key configuration files:
+- `src/lib/axios.ts` - Axios configuration for API calls
+- `src/hooks/auth.ts` - Authentication hooks
+- `tailwind.config.ts` - Tailwind CSS configuration
+- `next.config.js` - Next.js configuration
+
+### 5. Run Frontend Development Server
+
+<Tabs>
+  <Tab title="pnpm">
+    ```bash
+    pnpm dev
+    ```
+  </Tab>
+  
+  <Tab title="npm">
+    ```bash
+    npm run dev
+    ```
+  </Tab>
+  
+  <Tab title="yarn">
+    ```bash
+    yarn dev
+    ```
+  </Tab>
+</Tabs>
+
+The frontend will be available at [http://localhost:3000](http://localhost:3000).
+
+## Running Both Applications
+
+### Option 1: Automated (Recommended)
+
+From the Backend directory, run:
+
+```bash
+composer run dev
+```
+
+This executes a script defined in `composer.json` that runs:
+- Laravel server on port 8000
+- Queue worker for background jobs
+- Next.js development server on port 3000
+
+All processes run in parallel using `concurrently`.
+
+### Option 2: Manual
+
+Run each service in a separate terminal:
+
+**Terminal 1 - Laravel Server:**
+```bash
+cd Backend
+php artisan serve
+```
+
+**Terminal 2 - Queue Worker:**
+```bash
+cd Backend
+php artisan queue:listen
+```
+
+**Terminal 3 - Next.js Server:**
+```bash
+cd Frontend
+pnpm dev
+```
+
+## Testing the Installation
+
+### 1. Test Backend API
+
+With the backend running, test the user endpoint:
+
+```bash
+curl -X GET http://localhost:8000/api/user \
+  -H "Accept: application/json"
+```
+
+Expected response: `{"message":"Unauthenticated."}`
+
+### 2. Test Frontend
+
+1. Visit [http://localhost:3000](http://localhost:3000)
+2. You should see the login page
+3. Click "Register" to create a new account
+4. Fill out the registration form:
+   - Name
+   - Email
+   - Password
+   - Confirm Password
+5. Submit the form
+
+### 3. Test Authentication Flow
+
+After registration:
+1. You should be automatically logged in
+2. The dashboard page should load
+3. Your user information should be displayed
+4. Try logging out and logging back in
+
+### 4. Test Password Reset (Optional)
+
+1. Click "Forgot Password" on the login page
+2. Enter your email address
+3. Check `storage/logs/laravel.log` for the reset link
+4. Follow the link to reset your password
+
+## Running Tests
+
+### Backend Tests
+
+Run the Pest test suite:
+
+```bash
+cd Backend
+
+# Run all tests
+composer test
+
+# Run specific test suite
+php artisan test --testsuite=Feature
+
+# Run specific test file
+php artisan test tests/Feature/Auth/RegistrationTest.php
+
+# Run with coverage
+php artisan test --coverage
+```
+
+### Frontend Linting
+
+```bash
+cd Frontend
+pnpm lint
+```
+
+## Production Build
+
+### Backend Production Setup
+
+```bash
+cd Backend
+
+# Install production dependencies only
+composer install --no-dev --optimize-autoloader
+
+# Optimize configuration
+php artisan config:cache
+php artisan route:cache
+php artisan view:cache
+
+# Run migrations
+php artisan migrate --force
+```
+
+Update `.env` for production:
+```bash
+APP_ENV=production
+APP_DEBUG=false
+APP_URL=https://yourdomain.com
+FRONTEND_URL=https://app.yourdomain.com
+```
+
+### Frontend Production Build
+
+```bash
+cd Frontend
+
+# Build the application
+pnpm build
+
+# Test production build locally
+pnpm start
+```
+
+Update `.env.local` for production:
+```bash
+NEXT_PUBLIC_BACKEND_URL=https://api.yourdomain.com
+```
+
+<Warning>
+**Production Checklist:**
+- [ ] Enable HTTPS for both frontend and backend
+- [ ] Update `APP_URL` and `FRONTEND_URL` to production URLs
+- [ ] Set `APP_DEBUG=false`
+- [ ] Use a production database (MySQL/PostgreSQL)
+- [ ] Configure proper mail settings
+- [ ] Set up proper session and cache drivers (Redis recommended)
+- [ ] Configure queue workers with Supervisor
+- [ ] Set up proper logging and monitoring
+</Warning>
+
+## Troubleshooting
+
+### CORS Issues
+
+**Symptom:** "CORS policy" errors in browser console
+
+**Solution:**
+1. Verify `FRONTEND_URL` in backend `.env` matches your frontend URL
+2. Ensure `config/cors.php` has `'supports_credentials' => true`
+3. Clear config cache: `php artisan config:clear`
+4. Restart the backend server
+
+### 419 CSRF Token Mismatch
+
+**Symptom:** 419 error when submitting forms
+
+**Solution:**
+1. Verify `SANCTUM_STATEFUL_DOMAINS` includes your frontend domain
+2. Ensure cookies are being sent with requests
+3. Check that `withCredentials` is set in Axios configuration
+
+### Database Connection Errors
+
+**Symptom:** "Could not find driver" or connection refused errors
+
+**Solution:**
+1. For SQLite: Ensure `php-sqlite3` extension is installed
+2. For MySQL: Install `php-mysql` extension
+3. For PostgreSQL: Install `php-pgsql` extension
+4. Verify database credentials in `.env`
+5. Ensure database exists
+
+### Port Already in Use
+
+**Symptom:** "Address already in use" error
+
+**Solution:**
+```bash
+# Use different port for backend
+php artisan serve --port=8001
+
+# Use different port for frontend
+pnpm dev -- -p 3001
+```
+
+Update environment variables accordingly.
+
+### Module Not Found Errors
+
+**Symptom:** Frontend shows "Module not found" errors
+
+**Solution:**
+```bash
+# Clear node_modules and reinstall
+rm -rf node_modules
+rm pnpm-lock.yaml  # or package-lock.json for npm
+pnpm install
+```
+
+## Next Steps
+
+Now that your installation is complete:
+
+- Explore the codebase structure
+- Review the authentication implementation
+- Start building your application features
+- Check out the [Laravel Documentation](https://laravel.com/docs/12.x)
+- Read the [Next.js Documentation](https://nextjs.org/docs)
+- Learn about [Laravel Sanctum](https://laravel.com/docs/12.x/sanctum)
+
+## Additional Resources
+
+- [Laravel Breeze Documentation](https://laravel.com/docs/12.x/starter-kits#breeze-and-next)
+- [TypeScript Handbook](https://www.typescriptlang.org/docs/handbook/intro.html)
+- [Tailwind CSS Documentation](https://tailwindcss.com/docs)
+- [Pest PHP Documentation](https://pestphp.com/docs)

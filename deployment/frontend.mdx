@@ -1,0 +1,722 @@
+---
+title: 'Frontend Deployment'
+description: 'Deploy your Next.js application to production with various hosting options'
+---
+
+## Introduction
+
+This guide covers deploying the Next.js frontend application to production, including build optimization, environment configuration, and various hosting options.
+
+## Prerequisites
+
+Before deploying, ensure you have:
+
+- Node.js 18+ installed
+- Production backend API URL
+- Environment variables configured
+- SSL certificate for your domain
+
+## Rendering Strategies
+
+Next.js 16 supports multiple rendering strategies. Choose based on your needs:
+
+<Tabs>
+  <Tab title="Server-Side Rendering (SSR)">
+    **Best for:** Dynamic content, personalized experiences, SEO-critical pages
+
+    **Pros:**
+    - Real-time data fetching
+    - Better SEO
+    - Authenticated routes
+    - Dynamic API calls
+
+    **Cons:**
+    - Requires Node.js server
+    - Higher hosting costs
+    - More complex deployment
+
+    No configuration needed - this is the default Next.js behavior.
+  </Tab>
+
+  <Tab title="Static Site Generation (SSG)">
+    **Best for:** Marketing pages, blogs, documentation
+
+    **Pros:**
+    - Fastest performance
+    - Cheapest hosting
+    - Best security
+    - CDN-friendly
+
+    **Cons:**
+    - No server-side data
+    - Rebuild required for updates
+    - Limited authentication support
+
+    Configure in `next.config.js`:
+
+    ```javascript next.config.js
+    /** @type {import('next').NextConfig} */
+    const nextConfig = {
+      output: 'export',
+      images: {
+        unoptimized: true,
+      },
+    }
+
+    module.exports = nextConfig
+    ```
+  </Tab>
+
+  <Tab title="Hybrid">
+    **Best for:** Most applications (recommended)
+
+    **Pros:**
+    - Flexible per-page rendering
+    - Optimal performance
+    - Best of both worlds
+
+    **Cons:**
+    - Requires understanding of rendering modes
+
+    Mix static and dynamic pages using Next.js data fetching methods.
+  </Tab>
+</Tabs>
+
+<Note>
+  For Laravel Breeze API integration, **SSR (default)** is recommended as it supports authenticated routes and dynamic data fetching.
+</Note>
+
+## Production Build
+
+### 1. Install Dependencies
+
+```bash
+# Using npm
+npm install
+
+# Using pnpm (recommended)
+pnpm install
+
+# Using yarn
+yarn install
+```
+
+### 2. Configure Environment Variables
+
+Create a `.env.production` file:
+
+```bash .env.production
+NEXT_PUBLIC_BACKEND_URL=https://api.yourdomain.com
+```
+
+<Warning>
+  Only variables prefixed with `NEXT_PUBLIC_` are accessible in the browser. Never expose sensitive API keys or secrets with this prefix.
+</Warning>
+
+### 3. Build for Production
+
+```bash
+npm run build
+```
+
+This command:
+- Compiles TypeScript
+- Optimizes JavaScript bundles
+- Generates static pages
+- Creates production-ready assets
+
+### 4. Test Production Build Locally
+
+```bash
+npm start
+```
+
+Visit `http://localhost:3000` to test the production build.
+
+### 5. Analyze Bundle Size
+
+Optimize your bundle size:
+
+```bash
+# Install bundle analyzer
+npm install @next/bundle-analyzer
+
+# Add to next.config.js
+const withBundleAnalyzer = require('@next/bundle-analyzer')({
+  enabled: process.env.ANALYZE === 'true',
+})
+
+module.exports = withBundleAnalyzer(nextConfig)
+
+# Analyze
+ANALYZE=true npm run build
+```
+
+## Hosting Options
+
+### Option 1: Vercel (Recommended)
+
+Vercel provides zero-configuration deployment optimized for Next.js.
+
+<Steps>
+  <Step title="Install Vercel CLI">
+    ```bash
+    npm install -g vercel
+    ```
+  </Step>
+
+  <Step title="Login to Vercel">
+    ```bash
+    vercel login
+    ```
+  </Step>
+
+  <Step title="Deploy">
+    ```bash
+    # First deployment (creates project)
+    vercel
+
+    # Production deployment
+    vercel --prod
+    ```
+  </Step>
+
+  <Step title="Configure Environment Variables">
+    In Vercel dashboard:
+    1. Go to Project Settings → Environment Variables
+    2. Add `NEXT_PUBLIC_BACKEND_URL`
+    3. Set value to your production API URL
+    4. Redeploy the application
+  </Step>
+</Steps>
+
+**Vercel Configuration (`vercel.json`)**
+
+```json vercel.json
+{
+  "buildCommand": "npm run build",
+  "outputDirectory": ".next",
+  "framework": "nextjs",
+  "rewrites": [
+    {
+      "source": "/api/:path*",
+      "destination": "https://api.yourdomain.com/:path*"
+    }
+  ]
+}
+```
+
+### Option 2: Netlify
+
+Netlify offers simple deployment with Git integration.
+
+<Steps>
+  <Step title="Install Netlify CLI">
+    ```bash
+    npm install -g netlify-cli
+    ```
+  </Step>
+
+  <Step title="Login to Netlify">
+    ```bash
+    netlify login
+    ```
+  </Step>
+
+  <Step title="Initialize Site">
+    ```bash
+    netlify init
+    ```
+  </Step>
+
+  <Step title="Deploy">
+    ```bash
+    # Deploy to production
+    netlify deploy --prod
+    ```
+  </Step>
+</Steps>
+
+**Netlify Configuration (`netlify.toml`)**
+
+```toml netlify.toml
+[build]
+  command = "npm run build"
+  publish = ".next"
+
+[[plugins]]
+  package = "@netlify/plugin-nextjs"
+
+[[redirects]]
+  from = "/api/*"
+  to = "https://api.yourdomain.com/:splat"
+  status = 200
+  force = true
+
+[build.environment]
+  NEXT_PUBLIC_BACKEND_URL = "https://api.yourdomain.com"
+```
+
+### Option 3: Custom Node.js Server
+
+Deploy to your own VPS or cloud instance.
+
+<Steps>
+  <Step title="Install PM2">
+    ```bash
+    npm install -g pm2
+    ```
+  </Step>
+
+  <Step title="Build Application">
+    ```bash
+    npm run build
+    ```
+  </Step>
+
+  <Step title="Start with PM2">
+    ```bash
+    pm2 start npm --name "nextjs-app" -- start
+    
+    # Or use ecosystem file
+    pm2 start ecosystem.config.js
+    ```
+  </Step>
+
+  <Step title="Configure PM2 Startup">
+    ```bash
+    pm2 startup
+    pm2 save
+    ```
+  </Step>
+</Steps>
+
+**PM2 Ecosystem File (`ecosystem.config.js`)**
+
+```javascript ecosystem.config.js
+module.exports = {
+  apps: [{
+    name: 'nextjs-app',
+    script: 'node_modules/next/dist/bin/next',
+    args: 'start',
+    cwd: '/var/www/yourdomain.com',
+    instances: 'max',
+    exec_mode: 'cluster',
+    env: {
+      NODE_ENV: 'production',
+      PORT: 3000,
+      NEXT_PUBLIC_BACKEND_URL: 'https://api.yourdomain.com'
+    },
+    error_file: 'logs/err.log',
+    out_file: 'logs/out.log',
+    log_date_format: 'YYYY-MM-DD HH:mm Z',
+    max_memory_restart: '1G',
+    autorestart: true,
+  }]
+}
+```
+
+**Nginx Configuration**
+
+```nginx
+server {
+    listen 80;
+    listen [::]:80;
+    server_name app.yourdomain.com;
+    return 301 https://$server_name$request_uri;
+}
+
+server {
+    listen 443 ssl http2;
+    listen [::]:443 ssl http2;
+    server_name app.yourdomain.com;
+
+    ssl_certificate /etc/letsencrypt/live/app.yourdomain.com/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/app.yourdomain.com/privkey.pem;
+    ssl_protocols TLSv1.2 TLSv1.3;
+
+    location / {
+        proxy_pass http://localhost:3000;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection 'upgrade';
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_cache_bypass $http_upgrade;
+    }
+}
+```
+
+### Option 4: Docker Deployment
+
+Containerize your Next.js application.
+
+**Dockerfile**
+
+```dockerfile Dockerfile
+# Build stage
+FROM node:18-alpine AS builder
+
+WORKDIR /app
+
+# Copy package files
+COPY package.json pnpm-lock.yaml ./
+
+# Install dependencies
+RUN npm install -g pnpm && pnpm install --frozen-lockfile
+
+# Copy source code
+COPY . .
+
+# Build application
+ENV NEXT_TELEMETRY_DISABLED 1
+RUN pnpm build
+
+# Production stage
+FROM node:18-alpine AS runner
+
+WORKDIR /app
+
+ENV NODE_ENV production
+ENV NEXT_TELEMETRY_DISABLED 1
+
+# Create non-root user
+RUN addgroup --system --gid 1001 nodejs
+RUN adduser --system --uid 1001 nextjs
+
+# Copy built application
+COPY --from=builder /app/public ./public
+COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
+COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
+
+USER nextjs
+
+EXPOSE 3000
+
+ENV PORT 3000
+
+CMD ["node", "server.js"]
+```
+
+**Update `next.config.js` for standalone output:**
+
+```javascript next.config.js
+const nextConfig = {
+  output: 'standalone',
+}
+
+module.exports = nextConfig
+```
+
+**Build and run:**
+
+```bash
+# Build image
+docker build -t nextjs-app .
+
+# Run container
+docker run -p 3000:3000 \
+  -e NEXT_PUBLIC_BACKEND_URL=https://api.yourdomain.com \
+  nextjs-app
+```
+
+## Environment Variables
+
+### Public Variables
+
+These are embedded in the client-side bundle:
+
+```bash
+NEXT_PUBLIC_BACKEND_URL=https://api.yourdomain.com
+NEXT_PUBLIC_APP_NAME="Your App Name"
+```
+
+### Server-Only Variables
+
+These are only available on the server:
+
+```bash
+API_SECRET_KEY=your-secret-key
+DATABASE_URL=postgresql://...
+```
+
+<Warning>
+  Never prefix sensitive secrets with `NEXT_PUBLIC_`. They will be exposed to the browser.
+</Warning>
+
+## Performance Optimization
+
+### 1. Image Optimization
+
+```tsx
+import Image from 'next/image'
+
+export default function Avatar() {
+  return (
+    <Image
+      src="/avatar.jpg"
+      alt="User Avatar"
+      width={100}
+      height={100}
+      priority // For above-the-fold images
+    />
+  )
+}
+```
+
+### 2. Code Splitting
+
+```tsx
+import dynamic from 'next/dynamic'
+
+const DynamicComponent = dynamic(() => import('../components/Heavy'), {
+  loading: () => <p>Loading...</p>,
+  ssr: false, // Disable server-side rendering if not needed
+})
+```
+
+### 3. Font Optimization
+
+```tsx app/layout.tsx
+import { Inter } from 'next/font/google'
+
+const inter = Inter({ subsets: ['latin'] })
+
+export default function RootLayout({ children }) {
+  return (
+    <html lang="en" className={inter.className}>
+      <body>{children}</body>
+    </html>
+  )
+}
+```
+
+### 4. Caching Strategy
+
+```tsx
+// Revalidate every hour
+export const revalidate = 3600
+
+// Or use on-demand revalidation
+import { revalidatePath } from 'next/cache'
+
+revalidatePath('/dashboard')
+```
+
+## Security Considerations
+
+<AccordionGroup>
+  <Accordion title="Content Security Policy">
+    Add CSP headers in `next.config.js`:
+
+    ```javascript
+    const nextConfig = {
+      async headers() {
+        return [
+          {
+            source: '/(.*)',
+            headers: [
+              {
+                key: 'Content-Security-Policy',
+                value: "default-src 'self'; script-src 'self' 'unsafe-eval' 'unsafe-inline'; style-src 'self' 'unsafe-inline';"
+              },
+            ],
+          },
+        ]
+      },
+    }
+    ```
+  </Accordion>
+
+  <Accordion title="Security Headers">
+    ```javascript next.config.js
+    const securityHeaders = [
+      {
+        key: 'X-DNS-Prefetch-Control',
+        value: 'on'
+      },
+      {
+        key: 'Strict-Transport-Security',
+        value: 'max-age=63072000; includeSubDomains; preload'
+      },
+      {
+        key: 'X-Frame-Options',
+        value: 'SAMEORIGIN'
+      },
+      {
+        key: 'X-Content-Type-Options',
+        value: 'nosniff'
+      },
+      {
+        key: 'Referrer-Policy',
+        value: 'origin-when-cross-origin'
+      },
+    ]
+
+    module.exports = {
+      async headers() {
+        return [
+          {
+            source: '/:path*',
+            headers: securityHeaders,
+          },
+        ]
+      },
+    }
+    ```
+  </Accordion>
+
+  <Accordion title="Environment Variable Validation">
+    ```typescript lib/env.ts
+    function getEnvVar(key: string): string {
+      const value = process.env[key]
+      if (!value) {
+        throw new Error(`Missing environment variable: ${key}`)
+      }
+      return value
+    }
+
+    export const env = {
+      backendUrl: getEnvVar('NEXT_PUBLIC_BACKEND_URL'),
+    }
+    ```
+  </Accordion>
+</AccordionGroup>
+
+## Continuous Deployment
+
+### GitHub Actions
+
+Create `.github/workflows/deploy.yml`:
+
+```yaml .github/workflows/deploy.yml
+name: Deploy Next.js
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    
+    steps:
+      - uses: actions/checkout@v3
+      
+      - name: Setup Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: '18'
+          cache: 'npm'
+      
+      - name: Install dependencies
+        run: npm ci
+      
+      - name: Run linter
+        run: npm run lint
+      
+      - name: Build
+        run: npm run build
+        env:
+          NEXT_PUBLIC_BACKEND_URL: ${{ secrets.NEXT_PUBLIC_BACKEND_URL }}
+      
+      - name: Deploy to Vercel
+        uses: amondnet/vercel-action@v20
+        with:
+          vercel-token: ${{ secrets.VERCEL_TOKEN }}
+          vercel-org-id: ${{ secrets.ORG_ID }}
+          vercel-project-id: ${{ secrets.PROJECT_ID }}
+          vercel-args: '--prod'
+```
+
+## Troubleshooting
+
+<AccordionGroup>
+  <Accordion title="API Connection Issues">
+    - Verify `NEXT_PUBLIC_BACKEND_URL` is set correctly
+    - Check CORS configuration on backend
+    - Ensure SSL certificates are valid
+    - Test API endpoint directly: `curl https://api.yourdomain.com/api/health`
+  </Accordion>
+
+  <Accordion title="Build Failures">
+    - Check Node.js version: `node --version`
+    - Clear build cache: `rm -rf .next`
+    - Reinstall dependencies: `rm -rf node_modules && npm install`
+    - Review build logs for TypeScript errors
+  </Accordion>
+
+  <Accordion title="Authentication Not Working">
+    - Verify cookies are being set (check browser DevTools)
+    - Ensure both frontend and backend use HTTPS
+    - Check `SESSION_DOMAIN` and `SANCTUM_STATEFUL_DOMAINS` in backend
+    - Verify axios configuration includes `withCredentials: true`
+  </Accordion>
+
+  <Accordion title="Slow Performance">
+    - Analyze bundle size: `ANALYZE=true npm run build`
+    - Enable code splitting for large components
+    - Use Next.js Image component for images
+    - Implement caching strategies
+    - Consider CDN for static assets
+  </Accordion>
+</AccordionGroup>
+
+## Monitoring
+
+### Vercel Analytics
+
+If using Vercel, enable built-in analytics:
+
+```tsx app/layout.tsx
+import { Analytics } from '@vercel/analytics/react'
+
+export default function RootLayout({ children }) {
+  return (
+    <html>
+      <body>
+        {children}
+        <Analytics />
+      </body>
+    </html>
+  )
+}
+```
+
+### Custom Error Tracking
+
+```bash
+npm install @sentry/nextjs
+```
+
+```javascript sentry.client.config.js
+import * as Sentry from '@sentry/nextjs'
+
+Sentry.init({
+  dsn: process.env.NEXT_PUBLIC_SENTRY_DSN,
+  tracesSampleRate: 1.0,
+})
+```
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Backend Deployment" icon="server" href="/deployment/backend">
+    Deploy your Laravel backend API
+  </Card>
+  
+  <Card title="Environment Configuration" icon="gear" href="/deployment/environment">
+    Configure production environment variables
+  </Card>
+  
+  <Card title="Authentication" icon="lock" href="/frontend/authentication">
+    Learn about frontend authentication
+  </Card>
+  
+  <Card title="API Integration" icon="plug" href="/frontend/api-integration">
+    Integrate with your Laravel API
+  </Card>
+</CardGroup>

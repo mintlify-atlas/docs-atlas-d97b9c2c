@@ -1,80 +1,219 @@
 ---
-title: "Quickstart"
-description: "Start building awesome documentation in minutes"
+title: Quickstart
+description: Get up and running with Laravel Breeze API + Next.js in minutes
 ---
 
-## Get started in three steps
+# Quickstart
 
-Get your documentation site running locally and make your first customization.
+Get your development environment running quickly with this streamlined guide. For more detailed instructions, see the [Installation](/installation) guide.
 
-### Step 1: Set up your local environment
+## Prerequisites
 
-<AccordionGroup>
-  <Accordion icon="copy" title="Clone your docs locally">
-    During the onboarding process, you created a GitHub repository with your docs content if you didn't already have one. You can find a link to this repository in your [dashboard](https://dashboard.mintlify.com).
-    
-    To clone the repository locally so that you can make and preview changes to your docs, follow the [Cloning a repository](https://docs.github.com/en/repositories/creating-and-managing-repositories/cloning-a-repository) guide in the GitHub docs.
-  </Accordion>
-  <Accordion icon="rectangle-terminal" title="Start the preview server">
-    1. Install the Mintlify CLI: `npm i -g mint`
-    2. Navigate to your docs directory and run: `mint dev`
-    3. Open `http://localhost:3000` to see your docs live!
-    
-    <Tip>Your preview updates automatically as you edit files.</Tip>
-  </Accordion>
-</AccordionGroup>
+Before starting, ensure you have:
 
-### Step 2: Deploy your changes
+- PHP 8.2 or higher
+- Composer
+- Node.js 18+
+- npm or pnpm (pnpm recommended)
+- Git
 
-<AccordionGroup>
-  <Accordion icon="github" title="Install our GitHub app">
-    Install the Mintlify GitHub app from your [dashboard](https://dashboard.mintlify.com/settings/organization/github-app).
-    
-    Our GitHub app automatically deploys your changes to your docs site, so you don't need to manage deployments yourself.
-</Accordion>
-<Accordion icon="palette" title="Update your site name and colors">
-    For a first change, let's update the name and colors of your docs site.
+<Steps>
 
-    1. Open `docs.json` in your editor.
-    2. Change the `"name"` field to your project name.
-    3. Update the `"colors"` to match your brand.
-    4. Save and see your changes instantly at `http://localhost:3000`.
+<Step title="Clone the Repository">
 
-    <Tip>Try changing the primary color to see an immediate difference!</Tip>
-  </Accordion>
-</AccordionGroup>
+Clone the project to your local machine:
 
-### Step 3: Go live
+```bash
+git clone <your-repository>
+cd LaravelBreezeApi_Nextjs
+```
 
-<Accordion icon="rocket" title="Publish your docs">
-  1. Commit and push your changes.
-  2. Your docs will update and be live in moments!
-</Accordion>
+</Step>
 
-## Next steps
+<Step title="Setup the Backend">
 
-Now that you have your docs running, explore these key features:
+Navigate to the Backend directory and install dependencies:
 
-<CardGroup cols={2}>
+```bash
+cd Backend
 
-<Card title="Write Content" icon="pen-to-square" href="/essentials/markdown">
-  Learn MDX syntax and start writing your documentation.
-</Card>
+# Install PHP dependencies
+composer install
 
-<Card title="Customize style" icon="palette" href="/essentials/settings">
-  Make your docs match your brand perfectly.
-</Card>
+# Copy environment file
+cp .env.example .env
 
-<Card title="Add code examples" icon="square-code" href="/essentials/code">
-  Include syntax-highlighted code blocks.
-</Card>
+# Generate application key
+php artisan key:generate
 
-<Card title="API documentation" icon="code" href="/api-reference/introduction">
-  Auto-generate API docs from OpenAPI specs.
-</Card>
+# Run database migrations
+php artisan migrate
 
-</CardGroup>
+# (Optional) Seed the database
+php artisan db:seed
+```
 
 <Note>
-  **Need help?** See our [full documentation](https://mintlify.com/docs) or join our [community](https://mintlify.com/community).
+By default, Laravel uses SQLite for development. If you want to use MySQL or PostgreSQL, update your `.env` file with the appropriate database credentials.
 </Note>
+
+</Step>
+
+<Step title="Setup the Frontend">
+
+Open a new terminal, navigate to the Frontend directory, and install dependencies:
+
+```bash
+cd Frontend
+
+# Install dependencies with pnpm
+pnpm install
+
+# Or with npm
+npm install
+```
+
+Create a `.env.local` file and configure the backend URL:
+
+```bash
+NEXT_PUBLIC_BACKEND_URL=http://localhost:8000
+```
+
+</Step>
+
+<Step title="Start the Development Servers">
+
+**Option 1: Run Everything Together (Recommended)**
+
+From the Backend directory:
+
+```bash
+composer run dev
+```
+
+This single command runs in parallel:
+- Laravel server (`php artisan serve`)
+- Queue worker (`php artisan queue:listen`)
+- Next.js development server (`npm run dev`)
+
+<Note>
+This requires the `concurrently` package, which is automatically installed with the backend dependencies.
+</Note>
+
+**Option 2: Run Manually**
+
+Terminal 1 - Backend:
+```bash
+cd Backend
+php artisan serve
+```
+
+Terminal 2 - Frontend:
+```bash
+cd Frontend
+pnpm dev
+# or npm run dev
+```
+
+</Step>
+
+<Step title="Access Your Application">
+
+Once the servers are running, you can access:
+
+- **Frontend**: [http://localhost:3000](http://localhost:3000)
+- **Backend API**: [http://localhost:8000/api](http://localhost:8000/api)
+
+<Note>
+The first time you visit the frontend, you'll see the authentication pages. You can register a new account to get started.
+</Note>
+
+</Step>
+
+</Steps>
+
+## Verify Installation
+
+To verify everything is working correctly:
+
+1. Visit [http://localhost:3000](http://localhost:3000)
+2. Click on "Register" to create a new account
+3. Fill out the registration form
+4. You should be redirected to the dashboard after successful registration
+
+## Quick Commands Reference
+
+### Backend Commands
+
+```bash
+# Run all tests
+composer test
+
+# Run specific tests
+php artisan test Feature/Auth
+
+# Clear application cache
+php artisan cache:clear
+
+# Run migrations
+php artisan migrate
+
+# Rollback migrations
+php artisan migrate:rollback
+```
+
+### Frontend Commands
+
+```bash
+# Run linter
+pnpm lint
+
+# Build for production
+pnpm build
+
+# Start production server
+pnpm start
+```
+
+## Troubleshooting
+
+<Warning>
+If you encounter CORS errors, ensure that:
+1. The `FRONTEND_URL` in your backend `.env` is set to `http://localhost:3000`
+2. The `NEXT_PUBLIC_BACKEND_URL` in your frontend `.env.local` is set to `http://localhost:8000`
+3. Both servers are running
+</Warning>
+
+### Common Issues
+
+**Port already in use:**
+
+If port 8000 or 3000 is already in use, you can specify a different port:
+
+```bash
+# Backend - use port 8001
+php artisan serve --port=8001
+
+# Frontend - use port 3001
+npm run dev -- -p 3001
+```
+
+Remember to update your environment variables if you change ports.
+
+**Database connection errors:**
+
+If you see database errors, ensure your database is running and credentials in `.env` are correct. For SQLite, ensure the database file exists:
+
+```bash
+touch database/database.sqlite
+php artisan migrate
+```
+
+## Next Steps
+
+Now that you have everything running:
+
+- Explore the [Installation](/installation) guide for detailed configuration options
+- Learn about the authentication system
+- Start building your application features
+- Check out the [Laravel Documentation](https://laravel.com/docs) and [Next.js Documentation](https://nextjs.org/docs)

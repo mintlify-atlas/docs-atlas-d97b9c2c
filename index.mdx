@@ -1,97 +1,277 @@
 ---
-title: "Introduction"
-description: "Welcome to the new home for your documentation"
+title: Laravel Breeze API + Next.js Documentation
+description: Build modern full-stack applications with Laravel 12 API backend and Next.js 16 TypeScript frontend
+mode: custom
 ---
 
-## Setting up
+<div className="relative overflow-hidden bg-gradient-to-br from-[#FF2D20] via-[#E3342F] to-[#CC1F1A] dark:from-[#1E1B18] dark:via-[#2A1F1A] dark:to-[#1E1B18] py-20 px-4 sm:px-6 lg:px-8">
+  <div className="absolute inset-0 bg-black/20 dark:bg-black/40"></div>
+  <div className="relative max-w-6xl mx-auto">
+    <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+      <div className="lg:col-span-7">
+        <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold text-white mb-6">
+          Build Full-Stack Apps with Laravel + Next.js
+        </h1>
+        <p className="text-lg sm:text-xl text-white/90 max-w-2xl mb-8">
+          Production-ready starter template combining Laravel 12 API with Next.js 16 TypeScript frontend. Authentication, modern tooling, and best practices included.
+        </p>
+        <div className="flex flex-wrap gap-4">
+          <a
+            href="/quickstart"
+            className="inline-flex items-center px-6 py-3 rounded-lg bg-white text-[#FF2D20] font-semibold hover:bg-gray-100 transition-colors shadow-lg"
+          >
+            Get Started
+            <svg className="ml-2 w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7l5 5m0 0l-5 5m5-5H6" />
+            </svg>
+          </a>
+          <a
+            href="/api/auth/register"
+            className="inline-flex items-center px-6 py-3 rounded-lg border-2 border-white/30 bg-white/10 text-white font-semibold hover:bg-white/20 hover:border-white/50 transition-colors backdrop-blur-sm"
+          >
+            API Reference
+          </a>
+        </div>
+      </div>
+      <div className="lg:col-span-5 hidden lg:block">
+        <div className="bg-white/10 backdrop-blur-md rounded-2xl border border-white/20 p-6 shadow-2xl">
+          <div className="flex items-center gap-2 mb-4">
+            <div className="w-3 h-3 rounded-full bg-red-400"></div>
+            <div className="w-3 h-3 rounded-full bg-yellow-400"></div>
+            <div className="w-3 h-3 rounded-full bg-green-400"></div>
+          </div>
+          <pre className="text-sm text-white/90 overflow-x-auto">
+{`// Frontend: Next.js 16 + TypeScript
+import { useAuth } from '@/hooks/auth'
 
-Get your documentation site up and running in minutes.
+export default function Dashboard() {
+  const { user } = useAuth()
+  
+  return <h1>Welcome, {user.name}!</h1>
+}
 
-<Card
-  title="Start here"
-  icon="rocket"
-  href="/quickstart"
-  horizontal
->
-  Follow our three step quickstart guide.
-</Card>
+// Backend: Laravel 12 API
+Route::middleware('auth:sanctum')
+    ->get('/user', fn(Request $req) => 
+        $req->user()
+    );`}
+          </pre>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
 
-## Make it yours
+<div className="mt-16 mb-16 max-w-5xl mx-auto px-6">
+  <div className="text-center mb-12">
+    <h2 className="text-3xl font-bold text-gray-900 dark:text-white mb-4">
+      Quick Start
+    </h2>
+    <p className="text-lg text-gray-600 dark:text-gray-400">
+      Get your full-stack application running in minutes
+    </p>
+  </div>
 
-Design a docs site that looks great and empowers your users.
+  <Steps>
+    <Step title="Clone the repository">
+      Clone the starter template to your local machine:
 
-<Columns cols={2}>
-  <Card
-    title="Edit locally"
-    icon="pen-to-square"
-    href="/development"
-  >
-    Edit your docs locally and preview them in real time.
-  </Card>
-  <Card
-    title="Customize your site"
-    icon="palette"
-    href="/essentials/settings"
-  >
-    Customize the design and colors of your site to match your brand.
-  </Card>
-    <Card
-    title="Set up navigation"
-    icon="map"
-    href="/essentials/navigation"
-  >
-    Organize your docs to help users find what they need and succeed with your product.
-  </Card>
-  <Card
-    title="API documentation"
-    icon="terminal"
-    href="/api-reference/introduction"
-  >
-    Auto-generate API documentation from OpenAPI specifications.
-  </Card>
-</Columns>
+      ```bash
+      git clone https://github.com/brindogabriel/LaravelBreezeApi-NextJS.git
+      cd LaravelBreezeApi-NextJS
+      ```
+    </Step>
 
-## Create beautiful pages
+    <Step title="Set up the backend">
+      Install Laravel dependencies and configure your environment:
 
-Everything you need to create world-class documentation.
+      ```bash
+      cd Backend
+      composer install
+      cp .env.example .env
+      php artisan key:generate
+      php artisan migrate
+      ```
 
-<Columns cols={2}>
-  <Card
-    title="Write with MDX"
-    icon="pen-fancy"
-    href="/essentials/markdown"
-  >
-    Use MDX to style your docs pages.
-  </Card>
-  <Card
-    title="Code samples"
-    icon="code"
-    href="/essentials/code"
-  >
-    Add sample code to demonstrate how to use your product.
-  </Card>
-  <Card
-    title="Images"
-    icon="image"
-    href="/essentials/images"
-  >
-    Display images and other media.
-  </Card>
-  <Card
-    title="Reusable snippets"
-    icon="recycle"
-    href="/essentials/reusable-snippets"
-  >
-    Write once and reuse across your docs.
-  </Card>
-</Columns>
+      <Note>
+        The default configuration uses SQLite. For MySQL or PostgreSQL, update your `.env` file with database credentials.
+      </Note>
+    </Step>
 
-## Need inspiration?
+    <Step title="Set up the frontend">
+      Install Next.js dependencies and configure the API URL:
 
-<Card
-  title="See complete examples"
-  icon="stars"
-  href="https://mintlify.com/customers"
->
-  Browse our showcase of exceptional documentation sites.
-</Card>
+      ```bash
+      cd ../Frontend
+      npm install
+      # Create .env.local with:
+      echo "NEXT_PUBLIC_BACKEND_URL=http://localhost:8000" > .env.local
+      ```
+    </Step>
+
+    <Step title="Start development servers">
+      Run both backend and frontend servers:
+
+      <CodeGroup>
+        ```bash Backend
+        cd Backend
+        php artisan serve
+        ```
+
+        ```bash Frontend
+        cd Frontend
+        npm run dev
+        ```
+
+        ```bash Combined
+        cd Backend
+        composer run dev
+        ```
+      </CodeGroup>
+
+      Open [http://localhost:3000](http://localhost:3000) to see your application. Register a new user to test authentication!
+    </Step>
+  </Steps>
+</div>
+
+<div className="mt-16 mb-16 max-w-5xl mx-auto px-6">
+  <div className="text-center mb-12">
+    <h2 className="text-3xl font-bold text-gray-900 dark:text-white mb-4">
+      Explore the Stack
+    </h2>
+    <p className="text-lg text-gray-600 dark:text-gray-400">
+      Everything you need to build production-ready applications
+    </p>
+  </div>
+
+  <CardGroup cols={3}>
+    <Card title="Architecture" icon="diagram-project" href="/concepts/architecture">
+      Understand the full-stack architecture and how Laravel API communicates with Next.js
+    </Card>
+    <Card title="Authentication" icon="lock" href="/concepts/authentication">
+      Learn how Laravel Sanctum provides secure token-based authentication
+    </Card>
+    <Card title="Project Structure" icon="folder-tree" href="/concepts/project-structure">
+      Explore the organized monorepo structure with Backend and Frontend directories
+    </Card>
+    <Card title="Backend Setup" icon="server" href="/backend/setup">
+      Configure Laravel, database, and API routes for your backend
+    </Card>
+    <Card title="Frontend Setup" icon="browser" href="/frontend/setup">
+      Set up Next.js with TypeScript, Tailwind CSS, and authentication hooks
+    </Card>
+    <Card title="Deployment" icon="rocket" href="/deployment/overview">
+      Deploy your application to production with backend and frontend hosting
+    </Card>
+  </CardGroup>
+</div>
+
+<div className="mt-16 mb-16 max-w-5xl mx-auto px-6">
+  <div className="text-center mb-12">
+    <h2 className="text-3xl font-bold text-gray-900 dark:text-white mb-4">
+      Key Features
+    </h2>
+    <p className="text-lg text-gray-600 dark:text-gray-400">
+      Built with modern technologies and best practices
+    </p>
+  </div>
+
+  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+    <div className="bg-white dark:bg-[#1a1d27] border border-gray-200 dark:border-[#27272a] rounded-xl p-6 hover:border-[#FF2D20] dark:hover:border-[#FF2D20] transition-colors">
+      <div className="flex items-start gap-4">
+        <div className="flex-shrink-0 w-10 h-10 rounded-lg bg-[#FF2D20]/10 dark:bg-[#FF2D20]/20 flex items-center justify-center">
+          <svg className="w-6 h-6 text-[#FF2D20]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+          </svg>
+        </div>
+        <div>
+          <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">
+            Laravel Sanctum Authentication
+          </h3>
+          <p className="text-gray-600 dark:text-gray-400">
+            Secure token-based authentication with complete user registration, login, password reset, and email verification flows
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <div className="bg-white dark:bg-[#1a1d27] border border-gray-200 dark:border-[#27272a] rounded-xl p-6 hover:border-[#FF2D20] dark:hover:border-[#FF2D20] transition-colors">
+      <div className="flex items-start gap-4">
+        <div className="flex-shrink-0 w-10 h-10 rounded-lg bg-[#FF2D20]/10 dark:bg-[#FF2D20]/20 flex items-center justify-center">
+          <svg className="w-6 h-6 text-[#FF2D20]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
+          </svg>
+        </div>
+        <div>
+          <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">
+            TypeScript + Modern Tooling
+          </h3>
+          <p className="text-gray-600 dark:text-gray-400">
+            Type-safe development with TypeScript, Formik + Yup validation, ESLint, and Prettier configuration
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <div className="bg-white dark:bg-[#1a1d27] border border-gray-200 dark:border-[#27272a] rounded-xl p-6 hover:border-[#FF2D20] dark:hover:border-[#FF2D20] transition-colors">
+      <div className="flex items-start gap-4">
+        <div className="flex-shrink-0 w-10 h-10 rounded-lg bg-[#FF2D20]/10 dark:bg-[#FF2D20]/20 flex items-center justify-center">
+          <svg className="w-6 h-6 text-[#FF2D20]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01" />
+          </svg>
+        </div>
+        <div>
+          <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">
+            Tailwind CSS + Headless UI
+          </h3>
+          <p className="text-gray-600 dark:text-gray-400">
+            Beautiful, responsive UI with Tailwind CSS utility classes and accessible Headless UI components
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <div className="bg-white dark:bg-[#1a1d27] border border-gray-200 dark:border-[#27272a] rounded-xl p-6 hover:border-[#FF2D20] dark:hover:border-[#FF2D20] transition-colors">
+      <div className="flex items-start gap-4">
+        <div className="flex-shrink-0 w-10 h-10 rounded-lg bg-[#FF2D20]/10 dark:bg-[#FF2D20]/20 flex items-center justify-center">
+          <svg className="w-6 h-6 text-[#FF2D20]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+          </svg>
+        </div>
+        <div>
+          <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">
+            Production-Ready Testing
+          </h3>
+          <p className="text-gray-600 dark:text-gray-400">
+            Backend testing with Pest PHP framework and pre-configured authentication test suite
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div className="mt-16 mb-16 max-w-5xl mx-auto px-6">
+  <div className="bg-gradient-to-br from-[#FF2D20] to-[#E3342F] dark:from-[#2A1F1A] dark:to-[#1E1B18] rounded-2xl border border-[#FF2D20]/20 dark:border-[#FF2D20]/30 p-8 md:p-12 text-center">
+    <h2 className="text-3xl font-bold text-white mb-4">
+      Ready to Build?
+    </h2>
+    <p className="text-lg text-white/90 mb-8 max-w-2xl mx-auto">
+      Start building your full-stack application with our comprehensive guide and API reference
+    </p>
+    <div className="flex flex-wrap justify-center gap-4">
+      <a
+        href="/installation"
+        className="inline-flex items-center px-6 py-3 rounded-lg bg-white text-[#FF2D20] font-semibold hover:bg-gray-100 transition-colors shadow-lg"
+      >
+        View Installation Guide
+      </a>
+      <a
+        href="/api/auth/register"
+        className="inline-flex items-center px-6 py-3 rounded-lg border-2 border-white/30 bg-white/10 text-white font-semibold hover:bg-white/20 hover:border-white/50 transition-colors backdrop-blur-sm"
+      >
+        Explore API
+      </a>
+    </div>
+  </div>
+</div>
