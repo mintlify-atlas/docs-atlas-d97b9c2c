@@ -1,0 +1,104 @@
+{
+  "projectType": "saas",
+  "projectName": "Laravel Breeze API + Next.js",
+  "projectDescription": "Full-stack SPA starter template with Laravel 12 API backend and Next.js 16 TypeScript frontend featuring authentication and modern tooling",
+  "theme": "palm",
+  "primaryColor": "#FF2D20",
+  "lightColor": "#FFF5F2",
+  "darkColor": "#1E1B18",
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": [
+              "introduction",
+              "quickstart",
+              "installation"
+            ]
+          },
+          {
+            "group": "Core Concepts",
+            "pages": [
+              "concepts/architecture",
+              "concepts/authentication",
+              "concepts/project-structure"
+            ]
+          },
+          {
+            "group": "Backend Guide",
+            "pages": [
+              "backend/setup",
+              "backend/api-routes",
+              "backend/controllers",
+              "backend/database",
+              "backend/testing"
+            ]
+          },
+          {
+            "group": "Frontend Guide",
+            "pages": [
+              "frontend/setup",
+              "frontend/routing",
+              "frontend/components",
+              "frontend/authentication",
+              "frontend/api-integration"
+            ]
+          },
+          {
+            "group": "Deployment",
+            "pages": [
+              "deployment/overview",
+              "deployment/backend",
+              "deployment/frontend",
+              "deployment/environment"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "API Reference",
+        "groups": [
+          {
+            "group": "Authentication",
+            "pages": [
+              "api/auth/register",
+              "api/auth/login",
+              "api/auth/logout",
+              "api/auth/password-reset",
+              "api/auth/email-verification"
+            ]
+          },
+          {
+            "group": "User",
+            "pages": [
+              "api/user/profile"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Laravel Sanctum token-based authentication",
+    "Next.js 16 with TypeScript and App Router",
+    "Pre-built authentication UI with Formik validation",
+    "Tailwind CSS styling with Headless UI components",
+    "API-ready backend with Laravel 12 and Breeze",
+    "SWR data fetching with caching",
+    "Queue support for async jobs",
+    "Pest testing framework"
+  ],
+  "publicApiSurface": [
+    "POST /api/register",
+    "POST /api/login",
+    "POST /api/logout",
+    "POST /api/forgot-password",
+    "POST /api/reset-password",
+    "GET /api/verify-email/{id}/{hash}",
+    "POST /api/email/verification-notification",
+    "GET /api/user"
+  ]
+}
